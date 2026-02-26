@@ -1,0 +1,68 @@
+# ============================================================
+# Agent Manifest
+# ============================================================
+# This file declares your agent's identity, capabilities, and
+# dependencies to the platform.  Fill in every "" placeholder
+# before deploying.  The platform registry ingests this file
+# on agent startup.
+# ============================================================
+
+agent_name: "my-langgraph-agent"
+version: "0.1.0"
+description: "A LangGraph ReAct agent template providing tool-augmented conversational AI."
+
+orchestrator: "langgraph"
+
+owner:
+  team: ""
+  email: ""
+
+cost_centre: ""
+
+environment: "dev"          # dev | uat | prod
+
+capabilities:
+  - slug: "general-chat"
+    description: "General-purpose conversational assistant with tool use."
+    input_schema:
+      type: object
+      properties:
+        input:
+          type: string
+          description: "User message text"
+        thread_id:
+          type: string
+          description: "Optional conversation thread ID"
+        metadata:
+          type: object
+          description: "Optional key-value metadata"
+      required:
+        - input
+    output_schema:
+      type: object
+      properties:
+        output:
+          type: string
+          description: "Agent response text"
+        thread_id:
+          type: string
+        trace_id:
+          type: string
+        usage:
+          type: object
+          properties:
+            input_tokens:
+              type: integer
+            output_tokens:
+              type: integer
+
+model_dependencies:
+  - provider: "bedrock"
+    model_id: "us.anthropic.claude-sonnet-4-20250514"
+
+mcp_servers: []
+
+tags:
+  - "langgraph"
+  - "react-agent"
+  - "template"

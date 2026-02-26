@@ -1,0 +1,73 @@
+version: "3.9"
+
+services:
+  agent:
+    build: .
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    depends_on:
+      langfuse:
+        condition: service_healthy
+      mock-registry:
+        condition: service_started
+    environment:
+      - REGISTRY_URL=http://mock-registry:1080
+      - LANGFUSE_HOST=http://langfuse:3000
+    networks:
+      - agent-net
+
+  langfuse:
+    image: langfuse/langfuse:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=postgresql://langfuse:langfuse@postgres:5432/langfuse
+      - NEXTAUTH_SECRET=my-dev-secret
+      - NEXTAUTH_URL=http://localhost:3000
+      - SALT=my-dev-salt
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/public/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - agent-net
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=langfuse
+      - POSTGRES_PASSWORD=langfuse
+      - POSTGRES_DB=langfuse
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U langfuse"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - agent-net
+
+  mock-registry:
+    image: mockserver/mockserver:latest
+    ports:
+      - "1080:1080"
+    environment:
+      - MOCKSERVER_INITIALIZATION_JSON_PATH=/config/expectations.json
+    volumes:
+      - ./mock-registry:/config
+    networks:
+      - agent-net
+
+volumes:
+  pgdata:
+
+networks:
+  agent-net:
+    driver: bridge

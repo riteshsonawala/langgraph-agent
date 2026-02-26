@@ -1,0 +1,41 @@
+[
+  {
+    "httpRequest": {
+      "method": "POST",
+      "path": "/agents/register"
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": { "Content-Type": ["application/json"] },
+      "body": "{\"status\": \"registered\"}"
+    }
+  },
+  {
+    "httpRequest": {
+      "method": "POST",
+      "pathParameters": {
+        "agentName": [".*"]
+      },
+      "path": "/agents/{agentName}/heartbeat"
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": { "Content-Type": ["application/json"] },
+      "body": "{\"status\": \"ok\"}"
+    }
+  },
+  {
+    "httpRequest": {
+      "method": "POST",
+      "pathParameters": {
+        "agentName": [".*"]
+      },
+      "path": "/agents/{agentName}/deregister"
+    },
+    "httpResponse": {
+      "statusCode": 200,
+      "headers": { "Content-Type": ["application/json"] },
+      "body": "{\"status\": \"deregistered\"}"
+    }
+  }
+]
